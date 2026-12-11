@@ -17,7 +17,7 @@ export const swarmInterfaceId = 'swarm'
 export const rpcUsername = 'admin'
 
 export const mounts = sdk.Mounts.of().mountVolume({
-  volumeId: 'main',
+  volume: sdk.volumes.main,
   subpath: null,
   mountpoint: '/data/ipfs',
   readonly: false,
