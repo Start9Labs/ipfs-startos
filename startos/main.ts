@@ -72,6 +72,11 @@ export const main = sdk.setupMain(async ({ effects }) => {
    * Each daemon defines its own health check, which can optionally be exposed to the user.
    */
   return sdk.Daemons.of(effects)
+    .addOneshot('migrate', {
+      subcontainer,
+      exec: { command: ['ipfs', 'repo', 'migrate'] },
+      requires: [],
+    })
     .addOneshot('config', {
       subcontainer: subcontainer,
       exec: {
@@ -134,7 +139,7 @@ export const main = sdk.setupMain(async ({ effects }) => {
           return null
         },
       },
-      requires: [],
+      requires: ['migrate'],
     })
     .addOneshot('chown', {
       subcontainer,
