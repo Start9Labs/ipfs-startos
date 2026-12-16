@@ -36,4 +36,4 @@ verified, tried, and decided belongs in the commit message and the PR body.
 
 - **`runAsInit: true` is required** — the upstream image expects to be PID 1.
 - **`ipfs init` runs once, gated on `kind === 'install'`.** It generates the node's peer identity; running it again would replace that identity and orphan every address others use to reach the node.
-- **The `chown` oneshot must stay ordered after `config`.** The config step writes as root; without the chown afterwards the daemon cannot read its own data directory.
+- **Keep the oneshots in order: `migrate`, `config`, `chown`.** `ipfs config` refuses a repo still in an older format, and the config step writes as root, so without the chown afterwards the daemon cannot read its own data directory.

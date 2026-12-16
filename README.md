@@ -45,11 +45,13 @@ an image built on a fixed store.
 | Architectures | x86_64, aarch64                                          |
 | Entrypoint    | The image's own, via `sdk.useEntrypoint()` + `runAsInit` |
 
-| Subcontainer | Purpose                                              |
-| ------------ | ---------------------------------------------------- |
-| `ipfs-sub`   | Two oneshots and the daemon — the one to `attach` to |
+| Subcontainer | Purpose                                                |
+| ------------ | ------------------------------------------------------ |
+| `ipfs-sub`   | Three oneshots and the daemon — the one to `attach` to |
 
-Two oneshots run before the daemon: one rewrites the node's configuration, the other fixes ownership on the data directory.
+Three oneshots run before the daemon: one brings the node's data up to the format this Kubo version expects (`ipfs repo migrate`, a no-op when it is already current), one rewrites the node's configuration, and one fixes ownership on the data directory.
+
+**Data from an older Kubo needs internet access on its first start.** Kubo carries the format upgrades from repo version 16 onward itself, and downloads the older ones from public IPFS gateways; a node carried over from StartOS 0.3.5 is at version 12. Offline, the `migrate` oneshot fails, logs `failed to download migrations`, and the service stays in Starting until it can reach one.
 
 ## Volume and Data Layout
 
@@ -169,7 +171,7 @@ architectures:
   - x86_64
   - aarch64
 subcontainers:
-  - ipfs-sub # two oneshots and the daemon
+  - ipfs-sub # three oneshots (migrate, config, chown) and the daemon
 volumes:
   main: /data/ipfs # identity, config, and pinned blocks
   startos: not mounted # package state
